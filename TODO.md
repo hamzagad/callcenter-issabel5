@@ -337,17 +337,6 @@ Unresolved issues for the call center module. Items are sorted by urgency (Criti
 * **Description**: For an agent on hold the page shows "Hold" with no "since" time (`-`): the `pausestart` handler sets only `onhold`, not when the hold began, and `pauseend` has nothing to clear. The pause the dialer puts an agent in while reserving them for a scheduled call ("Configurable Scheduled-Call Reservation Window") is not shown at all: neither handler has a case for it, and `formatoAgente()` has no label for it.
 * **Status**: Untouched
 
-### Campaign Monitoring: a New Call's Trunk Is Missing Until a Reload
-
-* **Type**: Bug
-* **Urgency**: Low
-* **Date Added**: 2026-12-24
-* **Location**: `modules/campaign_monitoring/index.php:447` (`manejarMonitoreo_checkStatus()`, the loop over the calls with no agent yet)
-* **Description**: In a campaign that dials by dial plan (`campaign.trunk` NULL), a new call shows with an empty Trunk column until it is answered, ends, or the page is reloaded. `Placing` is logged with no trunk; the dialer learns the trunk at the Dial and sends a `Dialing` event, but leaves the call's status at `Placing`. The page's long poll ends on every event, so `Dialing` is lost when it comes between two polls. The next poll reads the whole state, trunk included, but compares `callstatus` alone, so it sends nothing. Found and fixed in Call Center Pro 5.2.150, where it was shown on a live call; here it is read from the same code, not reproduced.
-* **Implementation**: In that condition, also send the call again when its `trunk` differs: `|| $estadoCliente['activecalls'][$k]['trunk'] != $estadoCampania['activecalls'][$k]['trunk']`. Pro's ITH scenario `ccpro.84` (`suites/ccpro/84-campaign-monitoring-trunk.test.js`) is the shape for the `callcenter` one.
-* **Waits for**: the open upstream PR, which is to be handled first.
-* **Status**: Untouched
-
 ### Outgoing Campaigns Outside Their Schedule Are Not Purged
 
 * **Type**: Improvement
